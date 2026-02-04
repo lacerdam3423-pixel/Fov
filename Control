@@ -1,0 +1,144 @@
+wait("0.1")
+local p=game:GetService("Players").LocalPlayer
+local u=game:GetService("UserInputService")
+local c=workspace.CurrentCamera
+
+local g=Instance.new("ScreenGui")
+g.Name="FovGui"
+g.ResetOnSpawn=false
+g.Parent=p.PlayerGui
+
+local main=Instance.new("Frame")
+main.Size=UDim2.fromScale(0.55,0.35)
+main.Position=UDim2.fromScale(0.225,0.325)
+main.BackgroundColor3=Color3.fromRGB(25,25,25)
+main.BorderSizePixel=0
+main.Parent=g
+Instance.new("UICorner",main).CornerRadius=UDim.new(0,16)
+
+local top=Instance.new("Frame")
+top.Size=UDim2.fromScale(1,0.25)
+top.BackgroundColor3=Color3.fromRGB(35,35,35)
+top.BorderSizePixel=0
+top.Parent=main
+Instance.new("UICorner",top).CornerRadius=UDim.new(0,16)
+
+local title=Instance.new("TextLabel")
+title.Size=UDim2.fromScale(0.7,1)
+title.BackgroundTransparency=1
+title.Text="FOV Controller"
+title.TextColor3=Color3.fromRGB(255,255,255)
+title.Font=Enum.Font.GothamBold
+title.TextScaled=true
+title.Parent=top
+
+local min=Instance.new("TextButton")
+min.Size=UDim2.fromScale(0.3,0.8)
+min.Position=UDim2.fromScale(0.7,0.1)
+min.Text="-"
+min.Font=Enum.Font.GothamBold
+min.TextScaled=true
+min.BackgroundColor3=Color3.fromRGB(60,60,60)
+min.TextColor3=Color3.new(1,1,1)
+min.BorderSizePixel=0
+min.Parent=top
+Instance.new("UICorner",min).CornerRadius=UDim.new(0,12)
+
+local sliderBg=Instance.new("Frame")
+sliderBg.Size=UDim2.fromScale(0.85,0.2)
+sliderBg.Position=UDim2.fromScale(0.075,0.55)
+sliderBg.BackgroundColor3=Color3.fromRGB(50,50,50)
+sliderBg.BorderSizePixel=0
+sliderBg.Parent=main
+Instance.new("UICorner",sliderBg).CornerRadius=UDim.new(1,0)
+
+local slider=Instance.new("Frame")
+slider.Size=UDim2.fromScale(0.45,1)
+slider.BackgroundColor3=Color3.fromRGB(120,120,255)
+slider.BorderSizePixel=0
+slider.Parent=sliderBg
+Instance.new("UICorner",slider).CornerRadius=UDim.new(1,0)
+
+local value=Instance.new("TextLabel")
+value.Size=UDim2.fromScale(1,0.3)
+value.Position=UDim2.fromScale(0,0.25)
+value.BackgroundTransparency=1
+value.Text="FOV: 70"
+value.TextColor3=Color3.new(1,1,1)
+value.Font=Enum.Font.Gotham
+value.TextScaled=true
+value.Parent=main
+
+local open=Instance.new("TextButton")
+open.Size=UDim2.fromScale(0.18,0.1)
+open.Position=UDim2.fromScale(0.01,0.45)
+open.Text="OPEN"
+open.Visible=false
+open.BackgroundColor3=Color3.fromRGB(30,30,30)
+open.TextColor3=Color3.new(1,1,1)
+open.Font=Enum.Font.GothamBold
+open.TextScaled=true
+open.BorderSizePixel=0
+open.Parent=g
+Instance.new("UICorner",open).CornerRadius=UDim.new(0,12)
+
+local drag=false
+local start,pos
+
+top.InputBegan:Connect(function(i)
+	if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+		drag=true
+		start=i.Position
+		pos=main.Position
+	end
+end)
+
+top.InputEnded:Connect(function(i)
+	if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+		drag=false
+	end
+end)
+
+u.InputChanged:Connect(function(i)
+	if drag and (i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then
+		local d=i.Position-start
+		main.Position=UDim2.fromScale(
+			pos.X.Scale+d.X/u.ViewSizeX,
+			pos.Y.Scale+d.Y/u.ViewSizeY
+		)
+	end
+end)
+
+local sliding=false
+
+sliderBg.InputBegan:Connect(function(i)
+	if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+		sliding=true
+	end
+end)
+
+u.InputEnded:Connect(function(i)
+	if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+		sliding=false
+	end
+end)
+
+u.InputChanged:Connect(function(i)
+	if sliding and (i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then
+		local x=math.clamp((i.Position.X-sliderBg.AbsolutePosition.X)/sliderBg.AbsoluteSize.X,0,1)
+		slider.Size=UDim2.fromScale(x,1)
+		local f=math.floor(x*220)
+		c.FieldOfView=f
+		value.Text="FOV: "..f
+	end
+end)
+
+min.MouseButton1Click:Connect(function()
+	main.Visible=false
+	open.Visible=true
+end)
+
+open.MouseButton1Click:Connect(function()
+	main.Visible=true
+	open.Visible=false
+end)
